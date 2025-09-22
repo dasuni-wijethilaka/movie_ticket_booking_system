@@ -1,0 +1,172 @@
+@model MovieTheaterBooking.Models.Booking
+@{
+    ViewData["Title"] = "Book Tickets";
+    var movie = ViewBag.Movie as MovieTheaterBooking.Models.Movie;
+    var showtime = ViewBag.Showtime as MovieTheaterBooking.Models.Showtime;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-ticket-alt"></i> Book Your Tickets
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(TempData["Error"] as string))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <!-- Movie Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <img src="@movie?.PosterUrl" class="img-fluid rounded" alt="@movie?.Title" onerror="this.src='/images/'">
+                        </div>
+                        <div class="col-md-9">
+                            <h4>@movie?.Title</h4>
+                            <p class="text-muted mb-2">@movie?.Genre • @movie?.Duration minutes</p>
+                            <div class="showtime-info bg-light p-3 rounded">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <strong>Date & Time:</strong><br>
+                                        <i class="fas fa-calendar-alt text-primary"></i>
+                                        @showtime?.StartTime.ToString("MMM dd, yyyy")<br>
+                                        <i class="fas fa-clock text-success"></i>
+                                        @showtime?.StartTime.ToString("HH:mm")
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Available Seats:</strong><br>
+                                        <i class="fas fa-chair text-info"></i>
+                                        @showtime?.AvailableSeats seats remaining
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <form asp-action="Book" method="post" id="bookingForm">
+                        <input type="hidden" asp-for="ShowtimeId" />
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CustomerName" class="form-label">
+                                    <i class="fas fa-user"></i> Full Name
+                                </label>
+                                <input asp-for="CustomerName" class="form-control" placeholder="Enter your full name" required>
+                                <span asp-validation-for="CustomerName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CustomerEmail" class="form-label">
+                                    <i class="fas fa-envelope"></i> Email Address
+                                </label>
+                                <input asp-for="CustomerEmail" type="email" class="form-control" placeholder="Enter your email" required>
+                                <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NumberOfSeats" class="form-label">
+                                    <i class="fas fa-users"></i> Number of Seats
+                                </label>
+                                <select asp-for="NumberOfSeats" class="form-control" id="seatSelect" required>
+                                    <option value="">Select number of seats</option>
+                                    @for (int i = 1; i <= Math.Min(10, showtime?.AvailableSeats ?? 0); i++)
+                                    {
+                                        <option value="@i">@i @(i == 1 ? "seat" : "seats")</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-dollar-sign"></i> Price per Ticket
+                                </label>
+                                <div class="form-control bg-light">
+                                    $@movie?.Price.ToString("F2")
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Price Display -->
+                        <div class="total-section bg-primary text-white p-3 rounded mb-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <h5 class="mb-0">Total Amount:</h5>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <h3 class="mb-0" id="totalPrice">$0.00</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <a href="@Url.Action("Details", new { id = movie?.Id })" class="btn btn-outline-secondary btn-lg w-100">
+                                    <i class="fas fa-arrow-left"></i> Back to Movie
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="fas fa-credit-card"></i> Confirm Booking
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const seatSelect = document.getElementById('seatSelect');
+    const totalPriceElement = document.getElementById('totalPrice');
+    const pricePerTicket = @movie?.Price ?? 0;
+    
+    seatSelect.addEventListener('change', function() {
+        const numberOfSeats = parseInt(this.value) || 0;
+        const totalPrice = numberOfSeats * pricePerTicket;
+        totalPriceElement.textContent = '$' + totalPrice.toFixed(2);
+    });
+});
+</script>
+
+<style>
+    .showtime-info {
+        border-left: 4px solid #007bff;
+    }
+    
+    .total-section {
+        background: linear-gradient(135deg, #007bff, #0056b3) !important;
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #007bff, #0056b3) !important;
+    }
+    
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+    }
+    
+    .btn-success:hover {
+        background: linear-gradient(135deg, #218838, #1fa085);
+        transform: translateY(-1px);
+    }
+</style>

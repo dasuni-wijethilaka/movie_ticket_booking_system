@@ -1,0 +1,186 @@
+@{
+    ViewData["Title"] = "Booking Confirmation";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="success-animation mb-4">
+                        <div class="checkmark-circle">
+                            <div class="checkmark"></div>
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-success mb-3">
+                        <i class="fas fa-check-circle"></i> Booking Confirmed!
+                    </h1>
+                    
+                    <p class="lead text-muted mb-4">
+                        Your movie tickets have been successfully reserved.
+                    </p>
+                    
+                    @if (!string.IsNullOrEmpty(TempData["Success"] as string))
+                    {
+                        <div class="alert alert-success border-0 shadow-sm mb-4">
+                            <i class="fas fa-info-circle"></i>
+                            @TempData["Success"]
+                        </div>
+                    }
+                    
+                    <div class="confirmation-details bg-light p-4 rounded mb-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-ticket-alt text-primary"></i> 
+                            What's Next?
+                        </h5>
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-envelope text-success"></i>
+                                        Confirmation email sent
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-mobile-alt text-info"></i>
+                                        Show this page at the theater
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-clock text-warning"></i>
+                                        Arrive 15 minutes early
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-id-card text-secondary"></i>
+                                        Bring a valid ID
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <a href="@Url.Action("Index")" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-film"></i> Browse More Movies
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <button onclick="window.print()" class="btn btn-outline-secondary btn-lg w-100">
+                                    <i class="fas fa-print"></i> Print Confirmation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Information -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-info"></i>
+                        Important Information
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Theater Policies:</h6>
+                            <ul class="small text-muted">
+                                <li>No outside food or drinks allowed</li>
+                                <li>Please silence mobile devices</li>
+                                <li>No photography during the movie</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Refund Policy:</h6>
+                            <ul class="small text-muted">
+                                <li>Cancellations accepted up to 2 hours before showtime</li>
+                                <li>Full refund for technical issues</li>
+                                <li>Contact support for assistance</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-animation {
+        animation: bounceIn 0.8s ease-out;
+    }
+    
+    @@keyframes bounceIn {
+        0% { transform: scale(0.3); opacity: 0; }
+        50% { transform: scale(1.05); }
+        70% { transform: scale(0.9); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .checkmark-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        position: relative;
+        margin: 0 auto;
+        animation: pulse 2s infinite;
+    }
+    
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    
+    .checkmark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 30px;
+        height: 30px;
+    }
+    
+    .checkmark::after {
+        content: '';
+        position: absolute;
+        left: 8px;
+        top: 12px;
+        width: 8px;
+        height: 16px;
+        border: solid white;
+        border-width: 0 3px 3px 0;
+        transform: rotate(45deg);
+    }
+    
+    .confirmation-details {
+        border-left: 4px solid #28a745;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0056b3, #004085);
+        transform: translateY(-1px);
+    }
+    
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+    
+    @@media print {
+        .action-buttons, .btn {
+            display: none !important;
+        }
+    }
+</style>

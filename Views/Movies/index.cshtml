@@ -1,0 +1,98 @@
+@model List<MovieTheaterBooking.Models.Movie>
+@{
+    ViewData["Title"] = "Movies - Cinema Booking";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4 text-center">🎬 Now Showing</h1>
+            <p class="text-center text-muted mb-5">Choose from our latest movie collection</p>
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var movie in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card movie-card h-100 shadow-sm">
+                    <div class="movie-poster-container">
+                        <img src="@movie.PosterUrl" class="card-img-top movie-poster" alt="@movie.Title" onerror="this.src=''">
+                        <div class="movie-overlay">
+                            <div class="movie-duration">
+                                <i class="fas fa-clock"></i> @movie.Duration min
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@movie.Title</h5>
+                        <p class="card-text text-muted small mb-2">@movie.Genre</p>
+                        <p class="card-text flex-grow-1">@movie.Description</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="h5 text-primary mb-0">$@movie.Price.ToString("F2")</span>
+                                <small class="text-muted">per ticket</small>
+                            </div>
+                            <a href="@Url.Action("Details", new { id = movie.Id })" class="btn btn-primary btn-block">
+                                <i class="fas fa-ticket-alt"></i> View Showtimes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .movie-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+    
+    .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+    
+    .movie-poster-container {
+        position: relative;
+        height: 300px;
+        overflow: hidden;
+    }
+    
+    .movie-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .movie-card:hover .movie-poster {
+        transform: scale(1.05);
+    }
+    
+    .movie-overlay {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+    
+    .movie-duration {
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+</style>
